@@ -1,0 +1,33 @@
+﻿<MudButton FullWidth="true"
+           ButtonType="ButtonType.Submit"
+           Style="background-color: #00a884; color:#0c141b;"
+           Class="ml-auto"
+           Disabled="@Processing"
+           OnClick="@OnClickFunction"
+           Variant="Variant.Filled"
+           Color="@Cor">
+    @if (Processing)
+    {
+        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+        <MudText Class="ms-2">@ProcessingMensage</MudText>
+    }
+    else
+    {
+        <MudText>@ClickMensage</MudText>
+    }
+</MudButton>
+
+@code {
+    [Parameter] public bool Processing { get; set; } = false;
+    [Parameter] public Color Cor { get; set; }
+    [Parameter] public string ProcessingMensage { get; set; }
+    [Parameter] public string ClickMensage { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClickFunction { get; set; }
+
+    async Task ProcessSomething()
+    {
+        Processing = true;
+        await Task.Delay(2000);
+        Processing = false;
+    }
+}

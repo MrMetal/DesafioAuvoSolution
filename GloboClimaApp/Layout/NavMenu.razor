@@ -1,0 +1,36 @@
+﻿@using GloboClimaApp.Data.Configuration
+<MudAppBar Elevation="1">
+    <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(_ => DrawerToggle())" />
+    <MudSpacer />
+</MudAppBar>
+
+<MudDrawer @bind-Open="_drawerOpen" Elevation="2">
+    <MudDrawerHeader>
+        <MudText Typo="Typo.h6">Globo Clima</MudText>
+        <small>&nbsp; Versão 1.0.1</small>
+    </MudDrawerHeader>
+
+    <MudNavMenu Color="Color.Tertiary">
+        <MudNavLink Icon="@Icons.Material.Filled.Home" Href="/">Home</MudNavLink>
+        <MudNavLink Icon="@Icons.Material.Filled.WbSunny" Href="/ClimasPage">Climas</MudNavLink>
+        <MudNavLink Icon="@Icons.Material.Filled.Flag" Href="/PaisPage">Países</MudNavLink>
+        <MudNavLink Icon="@Icons.Material.Filled.Logout" OnClick="SignOut">LogOut</MudNavLink>
+    </MudNavMenu>
+
+</MudDrawer>
+
+@code {
+    bool _drawerOpen = true;
+
+    void DrawerToggle() => _drawerOpen = !_drawerOpen;
+
+    public void SignOut()
+    {
+        ((CustomAuthStateProvider)AuthenticationStateProvider).NotifyUserLogout();
+
+        NavigationManager.NavigateTo("/login", true);
+    }
+
+    public void GoToPerfil()
+        => NavigationManager.NavigateTo("/perfil");
+}

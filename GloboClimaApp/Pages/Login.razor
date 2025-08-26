@@ -1,0 +1,86 @@
+﻿@attribute [AllowAnonymous]
+@page "/login"
+@using GloboClima.Shared.Responses
+@using GloboClimaApp.Data.Configuration
+@using GloboClimaApp.Data.Services
+@using GloboClimaApp.Pages.Componentes
+
+@inject ILocalStorageService LocalStorageService
+@inject IAuthService AuthService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-12">
+
+    <MudCard>
+        <MudCardContent>
+            <MudText Typo="Typo.h5" Class="mb-4">Login - Usuários</MudText>
+
+            @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Elevation="0" Class="mb-4">
+                    @_errorMessage
+                </MudAlert>
+            }
+
+            <EditForm Model="@loginViewModel" OnValidSubmit="OnValidSubmit">
+                <DataAnnotationsValidator />
+
+                <MudTextField Label="Email"
+                              @bind-Value="loginViewModel.Email"
+                              For="@(() => loginViewModel.Email)"
+                              Variant="Variant.Outlined"
+                              Class="mb-3 w-full" />
+
+                <MudTextField Label="Senha"
+                              @bind-Value="loginViewModel.Password"
+                              For="@(() => loginViewModel.Password)"
+                              InputType="InputType.Password"
+                              Variant="Variant.Outlined"
+                              Class="mb-4 w-full" />
+
+                <MudCardActions Class="justify-end">
+                    <Botao Cor="Color.Tertiary"
+                           Processing="_processing"
+                           ClickMensage="Entrar"
+                           ProcessingMensage="Fazendo Login..." />
+                </MudCardActions>
+            </EditForm>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private LoginViewModel loginViewModel = new();
+    private bool _processing;
+    private string? _errorMessage;
+
+    private async void OnValidSubmit()
+    {
+        _processing = true;
+        _errorMessage = null;
+
+        var data = await AuthService.Login(loginViewModel);
+
+        if (data.Success)
+        {
+            // Notifica que usuário está autenticado
+            var customAuthProvider = (CustomAuthStateProvider)AuthStateProvider;
+            customAuthProvider.NotifyUserAuthentication(loginViewModel.Email);
+
+            await LocalStorageService.SetItemAsync("est.token", data.Data);
+
+            _processing = false;
+            NavigationManager.NavigateTo("/");
+            return;
+        }
+
+        // Exibe mensagem de erro
+        _errorMessage = "Login inválido. Verifique suas credenciais.";
+        _processing = false;
+
+        StateHasChanged();
+    }
+
+    private void GoToRegistro() => NavigationManager.NavigateTo("/novaconta");
+}

@@ -1,0 +1,34 @@
+﻿@using GloboClimaApp.Pages.Componentes
+
+<CascadingAuthenticationState>
+
+    <Router AppAssembly="@GetType().Assembly">
+
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <Authorizing>
+                    <MudGrid>
+                        <MudItem xs="4" />
+                        <MudItem xs="4">
+                            <Spinner />
+                        </MudItem>
+                        <MudItem xs="4" />
+                    </MudGrid>
+                </Authorizing>
+                <NotAuthorized>
+                    <PageTitle>Not found</PageTitle>
+                    <LayoutView Layout="@typeof(MainLayout)">
+                        <p role="alert">Sorry, there's nothing at this address.</p>
+                    </LayoutView>
+                </NotAuthorized>
+            </AuthorizeRouteView>
+        </Found>
+
+        <NotFound>
+            <PageTitle>Not found</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <p role="alert">Sorry, there's nothing at this address.</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

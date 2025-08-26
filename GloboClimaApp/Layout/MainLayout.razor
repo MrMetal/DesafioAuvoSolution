@@ -1,0 +1,28 @@
+﻿@using GloboClimaApp.Pages
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudDialogProvider  FullWidth="true" MaxWidth="MaxWidth.Medium" />
+<MudSnackbarProvider />
+
+
+<MudLayout>
+    <AuthorizeView>
+        <Authorized>
+            <MudLayout>
+                <NavMenu />
+
+                <MudMainContent>
+                    <MudContainer>
+                        @Body
+                    </MudContainer>
+                </MudMainContent>
+            </MudLayout>
+        </Authorized>
+
+        <NotAuthorized>
+            <Login />
+        </NotAuthorized>
+    </AuthorizeView>
+</MudLayout>
+

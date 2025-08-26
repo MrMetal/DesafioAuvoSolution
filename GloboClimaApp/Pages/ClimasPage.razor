@@ -1,0 +1,152 @@
+﻿@page "/ClimasPage"
+@using GloboClima.Shared.Requests
+@using GloboClima.Shared.Responses
+@using GloboClimaApp.Data.Services
+@inject IClimaService ClimaService
+@inject IFavoritosService FavoritosService
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
+
+    <MudText Typo="Typo.h5" Class="mb-4">Pesquisar Clima por Cidade</MudText>
+
+    <MudPaper Class="p-4 mb-6">
+        <MudGrid>
+            <MudItem xs="9">
+                <MudTextField @bind-Value="_cidade"
+                              Placeholder="Digite o nome da cidade..."
+                              Variant="Variant.Outlined"
+                              Class="w-full" />
+            </MudItem>
+            <MudItem xs="3" Class="flex items-center">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="PesquisarClima"
+                           Disabled="_loading">
+                    @if (_loading)
+                    {
+                        <MudProgressCircular Indeterminate Size="Size.Medium" Class="mr-2" />
+                        <span>Buscando...</span>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Search" Class="mr-2" />
+                        <span>Buscar</span>
+                    }
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (_clima != null)
+    {
+        <MudCard Class="mb-4">
+            <MudCardContent>
+                <MudText Typo="Typo.h6">@_clima.Cidade</MudText>
+                <MudText>Temperatura: @_clima.Temperatura °C</MudText>
+                <MudText>Condição: @_clima.Descricao</MudText>
+                <MudText>Sensação Térmica: @_clima.SensacaoTermica %</MudText>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Secondary"
+                           OnClick="Favoritar">
+                    <MudIcon Icon="@Icons.Material.Filled.Favorite" Class="mr-2" />
+                    Favoritar
+                </MudButton>
+            </MudCardActions>
+        </MudCard>
+    }
+    
+    @if (_favoritos.Any())
+    {
+        <MudText Typo="Typo.h6" Class="mt-6 mb-2">Favoritos</MudText>
+
+        <MudGrid>
+            @foreach (var fav in _favoritos)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Class="mb-4">
+                        <MudCardContent>
+                            <MudText Typo="Typo.h6">@fav.Cidade</MudText>
+                        </MudCardContent>
+                        <MudCardActions>
+                            <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Error"
+                                       OnClick="() => RemoverFavorito(fav.Id)">
+                                <MudIcon Icon="@Icons.Material.Filled.Delete" Class="mr-2" />
+                                Desfavoritar
+                            </MudButton>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+
+</MudContainer>
+
+@code {
+    private string _cidade = string.Empty;
+    private ClimaResponse? _clima;
+    private bool _loading;
+    private FavoritoResponse[] _favoritos = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await FavoritosService.ObterFavoritosPorUsuarioId();
+        _favoritos = result!;
+    }
+
+    private async Task PesquisarClima()
+    {
+        if (string.IsNullOrWhiteSpace(_cidade))
+            return;
+
+        _loading = true;
+        _clima = null;
+
+        _clima = await ClimaService.ObterClima(_cidade);
+
+        _loading = false;
+    }
+
+    private async Task Favoritar()
+    {
+        var favorito = new FavoritoRequest
+        {
+            Cidade = _cidade
+        };
+
+        var result = await FavoritosService.Adicionar(favorito);
+
+        if (result.Success)
+        {
+            SnackBar.Add("Operação Realizada com Sucesso!", Severity.Success);
+            StateHasChanged();
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            foreach (var item in result.Errors!)
+                SnackBar.Add(item, Severity.Error);
+        }
+    }
+
+    private async Task RemoverFavorito(Guid favoritoId)
+    {
+        var result = await FavoritosService.RemoverFavorito(favoritoId);
+
+        if (result)
+        {
+            SnackBar.Add("Operação Realizada com Sucesso!", Severity.Success);
+            StateHasChanged();
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            SnackBar.Add("Erro ao remover favorito", Severity.Error);
+            StateHasChanged();
+            NavigationManager.NavigateTo("/");
+        }
+    }
+}
